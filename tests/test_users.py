@@ -219,3 +219,9 @@ async def test_queries_oauth(
         "foo", "bar"
     )
     assert unknown_oauth_user is None
+
+
+def test_oauth_account_expires_at_is_big_integer():
+    from sqlalchemy import BigInteger
+
+    assert isinstance(OAuthAccount.__table__.c.expires_at.type, BigInteger)
