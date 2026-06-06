@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import TYPE_CHECKING, Any, Generic, Optional
+from typing import Any, Generic, Optional
 
 from fastapi_users.authentication.strategy.db import AP, AccessTokenDatabase
 from fastapi_users.models import ID
@@ -16,27 +16,18 @@ class SQLAlchemyBaseAccessTokenTable(Generic[ID]):
 
     __tablename__ = "accesstoken"
 
-    if TYPE_CHECKING:  # pragma: no cover
-        token: str
-        created_at: datetime
-        user_id: ID
-    else:
-        token: Mapped[str] = mapped_column(String(length=43), primary_key=True)
-        created_at: Mapped[datetime] = mapped_column(
-            TIMESTAMPAware(timezone=True), index=True, nullable=False, default=now_utc
-        )
+    token: Mapped[str] = mapped_column(String(length=43), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(
+        TIMESTAMPAware(timezone=True), index=True, nullable=False, default=now_utc
+    )
 
 
 class SQLAlchemyBaseAccessTokenTableUUID(SQLAlchemyBaseAccessTokenTable[uuid.UUID]):
-    if TYPE_CHECKING:  # pragma: no cover
-        user_id: uuid.UUID
-    else:
-
-        @declared_attr
-        def user_id(cls) -> Mapped[GUID]:
-            return mapped_column(
-                GUID, ForeignKey("user.id", ondelete="cascade"), nullable=False
-            )
+    @declared_attr
+    def user_id(cls) -> Mapped[uuid.UUID]:
+        return mapped_column(
+            GUID, ForeignKey("user.id", ondelete="cascade"), nullable=False
+        )
 
 
 class SQLAlchemyAccessTokenDatabase(Generic[AP], AccessTokenDatabase[AP]):
