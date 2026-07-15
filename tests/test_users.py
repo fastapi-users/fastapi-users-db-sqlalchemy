@@ -219,3 +219,31 @@ async def test_queries_oauth(
         "foo", "bar"
     )
     assert unknown_oauth_user is None
+
+
+@pytest.mark.asyncio
+async def test_oauth_long_access_token_roundtrip(
+    sqlalchemy_user_db_oauth: SQLAlchemyUserDatabase[UserOAuth, UUID_ID],
+):
+    """A long (>1024 characters) OAuth access_token should round-trip without truncation."""
+    user_create = {
+        "email": "lancelot@camelot.bt",
+        "hashed_password": "guinevere",
+    }
+
+    user = await sqlalchemy_user_db_oauth.create(user_create)
+    long_access_token = "a" * 2048
+    oauth_account = {
+        "oauth_name": "service1",
+        "access_token": long_access_token,
+        "expires_at": 1579000751,
+        "account_id": "user_oauth_long",
+        "account_email": "king.arthur@camelot.bt",
+    }
+
+    user = await sqlalchemy_user_db_oauth.add_oauth_account(user, oauth_account)
+    assert user.oauth_accounts[0].access_token == long_access_token
+
+    fetched_user = await sqlalchemy_user_db_oauth.get(user.id)
+    assert fetched_user is not None
+    assert fetched_user.oauth_accounts[0].access_token == long_access_token
