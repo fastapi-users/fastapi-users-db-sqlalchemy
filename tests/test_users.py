@@ -219,3 +219,24 @@ async def test_queries_oauth(
         "foo", "bar"
     )
     assert unknown_oauth_user is None
+
+
+@pytest.mark.asyncio
+async def test_queries_oauth_expires_at_after_2038(
+    sqlalchemy_user_db_oauth: SQLAlchemyUserDatabase[UserOAuth, UUID_ID],
+    oauth_account1: dict[str, Any],
+):
+    """It should store an expiry past the 32 bit signed limit."""
+    # 2038-01-19T03:14:08Z, one second past the largest signed 32 bit value
+    expires_at = 2147483648
+
+    user = await sqlalchemy_user_db_oauth.create(
+        {"email": "lancelot@camelot.bt", "hashed_password": "guinevere"}
+    )
+    user = await sqlalchemy_user_db_oauth.add_oauth_account(
+        user, {**oauth_account1, "expires_at": expires_at}
+    )
+
+    oauth_user = await sqlalchemy_user_db_oauth.get(user.id)
+    assert oauth_user is not None
+    assert oauth_user.oauth_accounts[0].expires_at == expires_at
