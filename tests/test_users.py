@@ -3,7 +3,7 @@ from typing import Any
 
 import pytest
 import pytest_asyncio
-from sqlalchemy import String, exc
+from sqlalchemy import BigInteger, String, exc
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     async_sessionmaker,
@@ -50,6 +50,10 @@ class UserOAuth(SQLAlchemyBaseUserTableUUID, OAuthBase):
     oauth_accounts: Mapped[list[OAuthAccount]] = relationship(
         "OAuthAccount", lazy="joined"
     )
+
+
+def test_oauth_expires_at_uses_big_integer() -> None:
+    assert isinstance(OAuthAccount.__table__.c.expires_at.type, BigInteger)
 
 
 @pytest_asyncio.fixture
@@ -187,6 +191,7 @@ async def test_queries_oauth(
     user = await sqlalchemy_user_db_oauth.add_oauth_account(user, oauth_account2)
     assert len(user.oauth_accounts) == 2
     assert user.oauth_accounts[1].account_id == oauth_account2["account_id"]
+    assert user.oauth_accounts[1].expires_at == oauth_account2["expires_at"]
     assert user.oauth_accounts[0].account_id == oauth_account1["account_id"]
 
     # Update

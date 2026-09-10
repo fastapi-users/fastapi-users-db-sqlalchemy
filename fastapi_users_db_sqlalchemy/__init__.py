@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, Generic, Optional
 
 from fastapi_users.db.base import BaseUserDatabase
 from fastapi_users.models import ID, OAP, UP
-from sqlalchemy import Boolean, ForeignKey, Integer, String, func, select
+from sqlalchemy import BigInteger, Boolean, ForeignKey, String, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column
 from sqlalchemy.sql import Select
@@ -70,7 +70,7 @@ class SQLAlchemyBaseOAuthAccountTable(Generic[ID]):
             String(length=100), index=True, nullable=False
         )
         access_token: Mapped[str] = mapped_column(String(length=1024), nullable=False)
-        expires_at: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+        expires_at: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
         refresh_token: Mapped[Optional[str]] = mapped_column(
             String(length=1024), nullable=True
         )
